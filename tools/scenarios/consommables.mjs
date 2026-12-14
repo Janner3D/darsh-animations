@@ -11,9 +11,9 @@
  * Se lance avec le lanceur du moteur : `node tools/scenario.mjs "../Foundry dnd5e animations/tools/scenarios"` (depuis le dépôt du moteur).
  */
 const MODULE = "darsh-animations";
-const POTION = "Compendium.dnd-players-handbook.equipment.Item.phbagPotionofHea";
-const FIRE = "Compendium.dnd-players-handbook.equipment.Item.phbagAlchemistsF";
-const POISON = "Compendium.dnd-players-handbook.equipment.Item.phbagPoisonBasic";
+const POTION = "Compendium.dnd5e.items.Item.ytlsBjYsZ7OBSEBs";
+const FIRE = "Compendium.dnd5e.items.Item.FvNOwWbh5FXyX4xe";
+const POISON = "Compendium.dnd5e.items.Item.eVbPkYjpl29RE2uW";
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 export default {
@@ -73,7 +73,7 @@ export default {
     await api("rendererSetting", { value: "auto" });
     const fireId = await ctx.ensureItem(paladin, FIRE);
     const seen = (await lines()).length;
-    await ctx.use({ tokenId: paladin.id, itemId: fireId, activityType: "save", targetTokenIds: [zombi.id] });
+    await ctx.use({ tokenId: paladin.id, itemId: fireId, activityType: "attack", targetTokenIds: [zombi.id] });
     await pause(3000);
     const thrown = (await lines()).slice(seen).find(l => /: thrown \(orange, negative\) by /.test(l));
     ctx.expect(!!thrown, `Feu grégeois : flasque lancée sur le Zombi (${thrown ?? "rien"} ; rendu ${backend})`);
@@ -84,7 +84,7 @@ export default {
     ctx.expect(!!ring && ring.includes("by native, 1 part"), `autonome : anneau vert sur le Paladin (${ring ?? "rien"})`);
     const poisonId = await ctx.ensureItem(paladin, POISON);
     const seen2 = (await lines()).length;
-    await ctx.use({ tokenId: paladin.id, itemId: poisonId, activityType: "damage", targetTokenIds: [zombi.id] });
+    await ctx.use({ tokenId: paladin.id, itemId: poisonId, activityType: "save", targetTokenIds: [zombi.id] });
     await pause(2500);
     const red = (await lines()).slice(seen2).find(l => /: poison \(poison, negative\) by native, 1 part/.test(l));
     ctx.expect(!!red, `autonome : anneau rouge sur le Zombi empoisonné (${red ?? "rien"})`);

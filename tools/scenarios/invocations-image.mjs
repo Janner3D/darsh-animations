@@ -5,13 +5,13 @@
  *     anneau coupé, teinte blanche, drapeau de retour ; le fichier se charge (HTTP 200, vidéo qui joue) ; la fenêtre « Apparence » s'ouvre.
  *  2. Dans la fenêtre : une autre arme choisie → le token la prend, le Lanceur la retient (« dernière invocation »).
  *  3. Seconde invocation → la dernière apparence est posée d'office.
- *  4. Le moteur pilote toujours l'arme : déplacement, puis attaque de l'arme sur la Cible (la seconde arme : sort à concentration).
+ *  4. Le moteur pilote toujours l'arme : déplacement, puis attaque de l'arme sur la Cible (la seconde arme, sans concentration en 2014).
  *  5. Réglage de monde coupé → l'image du compendium reste. 6. JB2A retiré des sources « Invocations » → idem.
  *  7. Sphère de feu, Main de Bigby, Lumières dansantes, Main de mage, Épée de Mordenkainen → chacune prend sa vidéo.
  * Sans JB2A : non applicable.
  */
 const MODULE = "darsh-animations";
-const PHB = id => `Compendium.dnd-players-handbook.spells.Item.${id}`;
+const SRD = id => `Compendium.dnd5e.spells.Item.${id}`;
 const pause = ms => new Promise(r => setTimeout(r, ms));
 
 export default {
@@ -58,7 +58,7 @@ export default {
     };
 
     // 1. Arme spirituelle, image d'office.
-    const [w1] = await summon(PHB("phbsplSpiritualW"), { x: p.x + grid, y: p.y });
+    const [w1] = await summon(SRD("JbxsYXxSOTZbf9I0"), { x: p.x + grid, y: p.y });
     if ( !ctx.expect(!!w1, "l'Arme spirituelle est posée") ) return;
     const s1 = await tokenState(w1.id);
     ctx.log(JSON.stringify(s1));
@@ -88,14 +88,14 @@ export default {
     ctx.expect(remembered?.["spiritual-weapon"] === picked, `le Lanceur retient son choix (${JSON.stringify(remembered)})`);
 
     // 3. Seconde invocation : la dernière apparence d'office.
-    const [w2] = await summon(PHB("phbsplSpiritualW"), { x: p.x + 2 * grid, y: p.y });
+    const [w2] = await summon(SRD("JbxsYXxSOTZbf9I0"), { x: p.x + 2 * grid, y: p.y });
     const s3 = w2 ? await tokenState(w2.id) : null;
     ctx.expect(s3?.flag?.name === picked, `seconde invocation : « comme la dernière » d'office (${s3?.flag?.name})`);
     const again = await dialogs();
     ctx.expect(again.length === 1, "la fenêtre propose encore d'en changer");
     await closeDialogs();
 
-    // 4. Le moteur pilote toujours l'arme (la seconde : l'Arme spirituelle est à concentration, relancer le sort a fait partir la première).
+    // 4. Pilot the second weapon directly. Spiritual Weapon does not require concentration in 2014.
     const w1b = w2;
     const before = await tokenState(w1b.id);
     await ctx.engine("move", { tokenId: w1b.id, point: { x: before.x + grid * 1.5, y: before.y + grid * 0.5 } })
@@ -114,7 +114,7 @@ export default {
 
     // 5. Réglage coupé.
     await script(`await game.settings.set("${MODULE}", "summonArt", false); return true;`);
-    const [w3] = await summon(PHB("phbsplSpiritualW"), { x: p.x + 3 * grid, y: p.y });
+    const [w3] = await summon(SRD("JbxsYXxSOTZbf9I0"), { x: p.x + 3 * grid, y: p.y });
     const s5 = w3 ? await tokenState(w3.id) : null;
     ctx.expect(!!s5 && !/\.webm$/.test(s5.src) && !s5.flag, `réglage coupé : image du compendium (${s5?.src})`);
     await script(`await game.settings.set("${MODULE}", "summonArt", true); return true;`);
@@ -124,17 +124,17 @@ export default {
     const off = { ...sources, off: [...new Set([...(sources.off ?? []), "jb2a"])] };
     await api("sourcesSetting", { value: off });
     ctx.restore(() => api("sourcesSetting", { value: sources }));
-    const [w4] = await summon(PHB("phbsplSpiritualW"), { x: p.x + 4 * grid, y: p.y });
+    const [w4] = await summon(SRD("JbxsYXxSOTZbf9I0"), { x: p.x + 4 * grid, y: p.y });
     const s6 = w4 ? await tokenState(w4.id) : null;
     ctx.expect(!!s6 && !/\.webm$/.test(s6.src) && !s6.flag, `sans JB2A dans les sources : image du compendium (${s6?.src})`);
     await api("sourcesSetting", { value: sources });
 
     // 7. Les autres sorts de la table.
-    const others = [["phbsplFlamingSph", "Flaming_Sphere"], ["phbsplBigbysHand", "Arcane_Hand"], ["phbsplDancingLig", "Dancing_Lights"],
-      ["phbsplMageHand00", "Arcane_Hand"], ["phbswdMordenkain", "Spiritual_Weapon"]];
+    const others = [["FjYE214HTERCRZNm", "Flaming_Sphere"], ["a2KJHCIbY5Mi4Dmn", "Arcane_Hand"], ["CAxSzHWizrafT033", "Dancing_Lights"],
+      ["Utk1OQRwYkMkFRD3", "Arcane_Hand"], ["LTDNWoFVJNLjiiNa", "Spiritual_Weapon"]];
     let row = 1;
     for ( const [id, folder] of others ) {
-      const placed = await summon(PHB(id), { x: p.x + grid, y: p.y + (2 * row++) * grid });
+      const placed = await summon(SRD(id), { x: p.x + grid, y: p.y + (2 * row++) * grid });
       await closeDialogs();
       const states = await Promise.all(placed.map(t => tokenState(t.id)));
       ctx.expect(states.length > 0 && states.every(s => new RegExp(`${folder}/.*\\.webm$`).test(s?.src ?? "") && s.http === 200),

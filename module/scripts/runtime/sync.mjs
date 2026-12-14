@@ -10,7 +10,7 @@
  */
 
 import { buildEntries, fingerprint, mergeInto, TEMPLATES } from "../core/blfx.mjs";
-import { animations, sources } from "./registry.mjs";
+import { animations, revised, sources } from "./registry.mjs";
 import { BLFX, MODULE_ID, loc, log } from "./shared.mjs";
 
 /** L'empreinte de ce qu'on verserait : la table (livrée et enregistrée, runtime/registry.mjs) et la version du module. */
@@ -24,7 +24,7 @@ export async function collectItems() {
   const found = new Map();
   const take = item => {
     const identifier = item?.system?.identifier;
-    if ( !wanted.has(identifier) ) return;
+    if ( revised(item) || !wanted.has(identifier) ) return;
     const activities = (item.system.activities?.contents ?? []).map(a => ({ id: a.id, name: a.name, type: a.type,
       ownName: a._source?.name || null }));
     found.set(`${identifier}|${item.name}|${activities.map(a => a.name).join(",")}`, { name: item.name, identifier, activities });
@@ -54,7 +54,7 @@ export async function activityTitles() {
   for ( const path of new Set(files) ) {
     let flat;
     try { flat = foundry.utils.flattenObject(await foundry.utils.fetchJsonWithTimeout(foundry.utils.getRoute(path))); }
-    catch(err) { continue; }
+    catch { continue; }
     for ( const [type, key] of keys ) {
       const value = flat[key];
       if ( (typeof value === "string") && value.trim() && !value.includes("{") ) titles[type].push(value);

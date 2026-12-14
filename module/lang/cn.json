@@ -1,4 +1,5 @@
 {
+  "DARSHANIM.LegacyRequired": "请使用 Legacy 规则。如启用 Core，需要 DAS Legacy Core 0.305.0 或更高版本。",
   "DARSHANIM.Sync.Interdit": "DAS · 动画：请在 Boss Loot 模块设置中启用「BLFX Custom Auto-Rec Updates」，然后重新载入。这样本模块就能将动画添加到自定义 Auto-Rec 中，并保留你自己的条目。",
   "DARSHANIM.Sync.Problemes": "DAS · 动画：有 {n} 个动画未能发送给 BLFX，详情见控制台。",
   "DARSHANIM.Sync.Echec": "DAS · 动画：BLFX 未确认导入自定义 Auto-Rec 条目，详情见控制台。",

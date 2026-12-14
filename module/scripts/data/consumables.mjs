@@ -1,6 +1,5 @@
 /**
- * Les effets des potions et des consommables (SPEC §13). BLFX n'en reconnaît aucun (son Auto-Rec intégrée n'a que les lanternes
- * et les baies magiques) : on les joue nous-mêmes, à la carte d'utilisation, avec le premier rendu disponible —
+ * Legacy consumables. Lantern variants have their own Core-aware registrations.
  *   blfx        animations et sons du pack BLFX, joués par Sequencer ;
  *   tokenmagic  filtres de Token Magic FX posés sur le token, qui s'effacent d'eux-mêmes ;
  *   native      sans aucun des deux : un anneau qui pulse autour du token, de la couleur de l'humeur (runtime/native.mjs).
@@ -49,8 +48,8 @@ export const KINDS = Object.freeze({
  * se tromperait, la couleur, l'humeur, la signature, et pour une flasque lancée le type de dégâts de l'éclaboussure (`damage`).
  * Toutes les potions relevées y sont, pour qu'aucune ne tombe sur le violet par défaut sans l'avoir voulu.
  */
-export const BY_IDENTIFIER = Object.freeze({
-  // Flasques lancées : en 2024, des sauvegardes de Dextérité contre une créature à portée de jet.
+const RECIPES = Object.freeze({
+  // Flasques lancées : attaque à distance en 2014. L’huile attend une source de feu.
   "alchemists-fire": { kind: "thrown", color: "orange", damage: "fire" },
   "acid": { kind: "thrown", color: "green", damage: "acid" },
   "holy-water": { kind: "thrown", color: "yellow", damage: "radiant" },
@@ -65,7 +64,7 @@ export const BY_IDENTIFIER = Object.freeze({
   "keoghtoms-ointment": { kind: "heal", color: "green" },
   "potion-of-vitality": { color: "green" },
   "potion-of-longevity": { color: "green" },
-  "antitoxin": { color: "green" },
+  "antitoxin": { kind: "potion", color: "green" },
   // Force de géant : la couleur du géant.
   "hill-potion-of-giant-strength": { color: "orange", signature: "grow" },
   "stone-potion-of-giant-strength": { color: "orange", signature: "grow" },
@@ -103,11 +102,25 @@ export const BY_IDENTIFIER = Object.freeze({
   "fruit-of-restoration": { kind: "food", color: "green", mood: "positive" }
 });
 
+// dnd5e.items (SRD 2014, dnd5e 6.1.2). Keep alternate identifiers for unversioned custom items.
+export const BY_IDENTIFIER = Object.freeze({
+  ...RECIPES,
+  "acid-vial": RECIPES.acid,
+  "flask-of-holy-water": RECIPES["holy-water"],
+  "oil-flask": RECIPES.oil,
+  ...Object.fromEntries(["greater", "superior", "supreme"].map(tier =>
+    [`potion-of-${tier}-healing`, RECIPES[`${tier}-potion-of-healing`]])),
+  ...Object.fromEntries(["hill", "stone", "frost", "fire", "cloud", "storm"].map(giant =>
+    [`potion-of-${giant}-giant-strength`, RECIPES[`${giant}-potion-of-giant-strength`]])),
+  ...Object.fromEntries(["acid", "cold", "fire", "force", "lightning", "necrotic", "poison", "psychic", "radiant", "thunder"]
+    .map(type => [`potion-of-${type}-resistance`, RECIPES["potion-of-resistance"]]))
+});
+
 /**
  * Ce que BLFX joue déjà de lui-même (son Auto-Rec intégrée, section `consumable` : prive/docs/blfx-autorec.json) : jamais deux
  * fois avec le rendu BLFX.
  */
-export const BLFX_BUILTIN = Object.freeze(["bullseye-lantern", "hooded-lantern", "magical-berries"]);
+export const BLFX_BUILTIN = Object.freeze(["magical-berries"]);
 
 /**
  * Rendu BLFX (Sequencer), par sorte. `at` : "user" (l'utilisateur), "targets" (chaque créature touchée) ; `{color}` est remplacé

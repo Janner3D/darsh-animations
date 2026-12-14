@@ -2,26 +2,32 @@
  * Choisir les animations d'un piège (data/traps.mjs) : pur, testable hors du jeu.
  */
 
+import { LEGACY_TRAPS } from "../data/traps.mjs";
+
 export const TRAP_PLACES = Object.freeze(["area", "targets"]);
 
 /** Les clés possibles d'un acteur piège : son id, puis l'id de sa source de compendium (`Compendium.….Actor.<id>`). */
-export function trapKeys({ id=null, sourceId=null }={}) {
+export function trapKeys({ id=null, sourceId=null, identifier=null, actorName=null }={}) {
   const keys = [];
   if ( id ) keys.push(id);
   const fromSource = String(sourceId ?? "").match(/\.Actor\.([^.]+)$/)?.[1];
   if ( fromSource && !keys.includes(fromSource) ) keys.push(fromSource);
+  for ( const label of [identifier, actorName] ) {
+    const slug = String(label ?? "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-trap$/, "");
+    if ( Object.hasOwn(LEGACY_TRAPS, slug) && !keys.includes(LEGACY_TRAPS[slug]) ) keys.push(LEGACY_TRAPS[slug]);
+  }
   return keys;
 }
 
 /**
  * Les parties à jouer : l'entrée de l'acteur (par id ou source), sinon celle du premier type de dégâts connu, sinon rien.
- * @param {{ id?: string, sourceId?: string, damageTypes?: string[] }} trap
+ * @param {{ id?: string, sourceId?: string, identifier?: string, actorName?: string, damageTypes?: string[] }} trap
  * @param {object} table       data/traps.mjs TRAPS
  * @param {object} byDamage    data/traps.mjs BY_DAMAGE
  */
 export function trapParts(trap, table, byDamage) {
-  for ( const key of trapKeys(trap) ) if ( table[key] ) return table[key];
-  for ( const type of trap.damageTypes ?? [] ) if ( byDamage[type] ) return byDamage[type];
+  for ( const key of trapKeys(trap) ) if ( Object.hasOwn(table, key) ) return table[key];
+  for ( const type of trap.damageTypes ?? [] ) if ( Object.hasOwn(byDamage, type) ) return byDamage[type];
   return [];
 }
 

@@ -37,7 +37,11 @@ import { openSources, registerSourcesMenu } from "./ui/sources-window.mjs";
 import { precastSetting, precastState, previewPrecast, registerPrecast } from "./runtime/precast.mjs";
 import { openPrecast, registerPrecastMenu } from "./ui/precast-window.mjs";
 
-Hooks.once("init", () => {
+import { legacyWorld } from "./adapter/engine.mjs";
+
+// The system has registered the rules setting by setup.
+Hooks.once("setup", () => {
+  if ( !legacyWorld() ) return;
   // La dernière table versée (empreinte) : on ne revient vers BLFX que si elle a changé.
   game.settings.register(MODULE_ID, "applied", { scope: "world", config: false, type: String, default: "" });
   const api = { sync, preview, previewAll, startRecording, stopRecording, collectItems, signature: currentSignature,
@@ -112,9 +116,13 @@ Hooks.once("init", () => {
 });
 
 // Après tous les `init` : les autres modules donnent leurs tables par le hook `darsh-animations.register`.
-Hooks.once("setup", collectRegistrations);
+Hooks.once("setup", () => { if ( legacyWorld() ) collectRegistrations(); });
 
 Hooks.once("ready", () => {
   // BLFX enregistre ses écouteurs au `init` : à `ready`, il entend notre hook.
+  if ( !legacyWorld(true) ) {
+    if ( game.user.isGM ) ui.notifications.warn(game.i18n.localize("DARSHANIM.LegacyRequired"));
+    return;
+  }
   sync().catch(err => console.error(`${MODULE_ID} | sync failed`, err));
 });

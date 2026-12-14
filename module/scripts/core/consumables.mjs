@@ -16,7 +16,7 @@ const DRINKS = /(^|-)(water|pint|wine|beer|ale|mead|tea|milk)(-|$)/;
  * @param {{ kinds: object, byIdentifier: object }} data   data/consumables.mjs KINDS, BY_IDENTIFIER
  */
 export function classify(item, { kinds, byIdentifier }) {
-  if ( item?.type !== "consumable" ) return null;
+  if ( item?.type !== "consumable" || item.rules === "2024" ) return null;
   const known = byIdentifier[item.identifier] ?? {};
   const kind = known.kind ?? genericKind(item);
   if ( !kind || !kinds[kind] ) return null;

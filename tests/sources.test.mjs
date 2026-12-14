@@ -92,7 +92,6 @@ describe("sources : choix par domaine", () => {
 
 describe("sources : BLFX de lui-même", () => {
   it("JB2A après BLFX se tait devant lui là où BLFX joue de lui-même", () => {
-    const v = defaultSources();
     expect(yieldsToBlfx("strikes", "jb2a")).toBe(true);
     expect(yieldsToBlfx("summons", "jb2a")).toBe(true);
     // Les consommables, BLFX ne les joue que si ce module le lui demande.
@@ -106,7 +105,6 @@ describe("sources : BLFX de lui-même", () => {
     expect(row.notes).toContain("blfxFirst");
   });
   it("BLFX décoché ne change pas sa place pour son Auto-Rec", () => {
-    const v = normalizeSources({ ...defaultSources(), off: ["blfx"] });
     expect(yieldsToBlfx("strikes", "jb2a")).toBe(true);
   });
 });

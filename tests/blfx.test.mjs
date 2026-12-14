@@ -124,7 +124,7 @@ describe("buildEntries : une activité désignée par son id", () => {
     expect(Object.keys(entries["channel-divinity"])).toEqual([slugify("Turn Undead")]);
   });
 
-  it("Calcination des morts-vivants : l'activité de l'item (SRD 6.0, Manuel) comme celle du Conduit divin (SRD de dnd5e 6.1)", async () => {
+  it("animates standalone legacy Turn Undead and skips revised-only activities", async () => {
     const { ANIMATIONS } = await import("../module/scripts/data/animations.mjs");
     const keys = new Set(ANIMATIONS["channel-divinity-cleric"].flatMap(a => Object.keys(a.params)));
     const templates = { target: [...keys].map(k => `const ${k} = "";`).join("\n") };
@@ -134,13 +134,12 @@ describe("buildEntries : une activité désignée par son id", () => {
       { id: "rprxorXdFoHbRERZ", name: "Sear Undead", type: "save" }] }];
     const now = buildEntries({ items: channel61, table: ANIMATIONS, templates, version: "0.1.0" });
     expect(now.problems).toEqual([]);
-    expect(Object.keys(now.entries[slugify("Channel Divinity")])).toEqual([slugify("Turn Undead"), slugify("Sear Undead")]);
-    const before = buildEntries({ items: [{ ...channel61[0], activities: channel61[0].activities.slice(0, 2) },
-      { name: "Sear Undead", identifier: "sear-undead", activities: [{ id: "fW3U8L8Ca9a6O9Wx", name: "Channel Divinity: Turn Undead", type: "save" }] }],
-      table: ANIMATIONS, templates, version: "0.1.0" });
-    expect(before.problems).toEqual([]);
-    expect(Object.keys(before.entries[slugify("Channel Divinity")])).toEqual([slugify("Turn Undead")]);
-    expect(Object.keys(before.entries[slugify("Sear Undead")])).toEqual([slugify("Channel Divinity: Turn Undead")]);
+    expect(Object.keys(now.entries[slugify("Channel Divinity")])).toEqual([slugify("Turn Undead")]);
+    expect(ANIMATIONS["sear-undead"]).toBeUndefined();
+    const legacy = buildEntries({ items: [{ name: "Turn Undead", identifier: "turn-undead",
+      activities: [{ id: "legacy", name: "Turn", type: "save" }] }], table: ANIMATIONS, templates, version: "0.1.0" });
+    expect(legacy.problems).toEqual([]);
+    expect(Object.keys(legacy.entries[slugify("Turn Undead")])).toEqual([slugify("Turn")]);
   });
 });
 

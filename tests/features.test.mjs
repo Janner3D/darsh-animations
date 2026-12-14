@@ -79,12 +79,15 @@ describe("riders et châtiments", () => {
 describe("exceptions par identifiant (lot 4)", () => {
   const weaponish = { itemType: "weapon", weaponType: "natural", activityType: "attack", attackType: "melee", classification: "weapon",
     damageTypes: ["piercing"] };
-  it("« joue comme » : Morsure vampirique → morsure ; Flamme radiante → Éclair traçant", () => {
+  it("« joue comme » : Morsure vampirique → morsure ; pas de Flamme radiante révisée", () => {
     const bite = applyAliases(["vampiricbite"]);
     expect(chooseAction({ ...weaponish, keys: bite.keys }).family).toBe("natural:bite");
     const flame = applyAliases(["radiantflame"]);
     expect(chooseAction({ itemType: "feat", activityType: "attack", attackType: "ranged", classification: "spell", damageTypes: ["radiant"],
-      keys: flame.keys }).family).toBe("spell:guidingbolt");
+      keys: flame.keys }).family).toBe("shot:radiant");
+    expect(S.SMITES["branding-smite"]).toEqual({ damage: "radiant" });
+    expect(S.SMITES["shining-smite"]).toBeUndefined();
+    expect(applyAliases(["hideouslaughter"]).keys).toContain("tashashideouslaughter");
   });
   it("une table enregistrée : identifiants dans une autre langue, « joue comme » une arme ou une recette complète", () => {
     const extra = { "cos-morsure": "bite", "cos-rahadin-sabre": { like: "scimitar" },

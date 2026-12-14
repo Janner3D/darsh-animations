@@ -32,20 +32,9 @@
 
 /** Les compendiums parcourus en plus des items du monde (acteurs et items isolés). */
 export const SOURCES = Object.freeze([
-  "dnd-ravenloft-horrors-within.actors",
-  "dnd-ravenloft-horrors-within.options",
-  "dnd-ravenloft-horrors-within.items",
-  "dnd-ravenloft-horrors-within.bastions",
-  "dnd-players-handbook.spells",
-  // Le Conduit divin et la Calcination des morts-vivants du Clerc (aptitudes de classe).
-  "dnd-players-handbook.classes",
-  // Les lanternes (PHB 2024, SRD de dnd5e) : leurs entrées remplacent la macro intégrée de BLFX dès qu'une fiche en reçoit une.
-  "dnd-players-handbook.equipment",
-  // Le SRD 2024 de dnd5e : les mêmes sorts, aptitudes de classe et objets sous les mêmes noms anglais, pour un monde sans le
-  // Manuel des joueurs (sans eux, la synchronisation ne trouvait que les items déjà posés sur des fiches).
-  "dnd5e.spells24",
-  "dnd5e.classes24",
-  "dnd5e.equipment24",
+  "dnd5e.spells",
+  "dnd5e.classfeatures",
+  "dnd5e.monsters",
   "dnd5e.items"
 ]);
 
@@ -72,25 +61,13 @@ const onTargets = (animation, file, { beam=null, scale=2, trigger="afterItemUse"
 const burst = (animation, file, extra={}) => entry("createTemplate", "circle",
   { ENABLED1: false, ENABLED2: false, ENABLED3: true, ANIMATION3: animation, ...sound(3, file) }, extra);
 
-/** Un cône depuis le lanceur. */
-const cone = (animation, file, extra={}) => entry("createTemplate", "cone",
-  { ENABLED1: false, ENABLED3: true, ANIMATION3: animation, ...sound(3, file) }, extra);
-
-/** Une ligne depuis le lanceur. */
-const line = (animation, file, extra={}) => entry("createTemplate", "line",
-  { ENABLED1: false, ENABLED2: false, ENABLED3: true, ANIMATION3: animation, ...sound(3, file) }, extra);
-
-/**
- * Renvoi des morts-vivants (Conduit divin du Clerc) : le moteur de combat le lance sans zone, sur les morts-vivants choisis dans sa liste
- * (son SPEC §293) — un anneau de rayons sacrés sur le clerc (9 m), puis sur chaque cible un éclat de lumière sacrée, ou la flamme sacrée
- * de la Calcination (dégâts radiants).
- */
-const turnUndead = (activityId, sear) => ({ trigger: "afterItemUse", template: "target", activity: "save", activityId,
-  note: sear ? "Sear Undead: holy ring on the cleric, sacred flame on each undead" : "Turn Undead: holy ring on the cleric, holy light on each undead",
+/** Legacy Turn Undead is a separate save feature. Keep the exact activity filter for combined sheets. */
+const turnUndead = activityId => ({ trigger: "afterItemUse", template: "target", activity: "save", ...(activityId ? { activityId } : {}),
+  note: "Turn Undead: holy ring on the cleric, holy light on each undead",
   params: { ENABLED1: true, ANIMATION1: "blfx.spell.impact.ring_rays.1.color1", SCALE1: 3, ...sound(1, "blfx.sound.spell.cast.bless.1"),
     ENABLED2: false, ENABLED3: true, SCALE3: 1.5,
-    ANIMATION3: sear ? "blfx.spell.impact.holy.sacred_flame1.color1" : "blfx.spell.cast.impact.holy_light1.color1",
-    ...sound(3, sear ? "blfx.sound.spell.sacred_flame1.impact.1" : "blfx.sound.misc.impact.radiant1.1") } });
+    ANIMATION3: "blfx.spell.cast.impact.holy_light1.color1",
+    ...sound(3, "blfx.sound.misc.impact.radiant1.1") } });
 
 /**
  * Une invocation (modèle « Summon » de BLFX, déclencheur « After Summon ») : un tourbillon sur le lanceur, puis la créature apparaît
@@ -100,30 +77,22 @@ const summon = (cast, castSound, appear, appearSound, { scale=2, note }={}) => e
   { ENABLED1: true, ANIMATION1: cast, SCALE1: 2, ...sound(1, castSound), ENABLED2: false,
     ENABLED3: true, ANIMATION3: appear, SCALE3: scale, ...sound(3, appearSound) }, note ? { note } : {});
 
-/** Une animation d'attaque que BLFX a déjà (arme, attaque naturelle). */
-const strike = (alias, extra={}) => ({ trigger: "afterAttack", activity: "attack", alias, ...extra });
-
 /* -------------------------------------------- */
 /*  La table                                    */
 /* -------------------------------------------- */
 
 export const ANIMATIONS = Object.freeze({
 
-  /* ---- Prêtre (Monster Manual 2024) ---- */
-  "radiant-flame": [strike("spell.guiding-bolt", { note: "ranged radiant bolt" })],
-
-  /* ---- Dretch (Monster Manual 2024) ---- */
-  // Nuage fétide : l'émanation de 3 m que le moteur pose d'office autour du Dretch, retirée dès les sauvegardes jouées — une bouffée
-  // de gaz qui se joue une fois (l'animation de Nuage puant de BLFX est une boucle, coupée avec la région).
+  // Initial puff only. The 2014 cloud remains in place.
   "fetid-cloud": [burst("blfx.spell.template.circle.dust.puff.poison.gas.smoke.radial.1.color1", "blfx.sound.ability.breath.1",
-    { note: "puff of poison gas over the emanation" })],
+    { note: "puff of poison gas over the cloud" })],
 
   /* ---- Lanternes (Manuel des joueurs, SRD) ---- */
   // Le moteur de combat les allume (effet lumineux, durée, huile, main libre : son SPEC §121). L'Auto-Rec intégrée de BLFX les
   // reconnaît par leur identifiant et ÉCRIT la lumière du token (`EquipmentMacros.lanternBullseyeUse`, macros/equipment/
   // equipmentMacros.js:150) : en double avec l'effet du moteur. L'Auto-Rec personnalisée passe avant l'intégrée
   // (BlfxMacroExecutor.js:194) — ces entrées la remplacent par un simple éclat de lumière sur le porteur, sans rien écrire.
-  ...Object.fromEntries(["lantern-hooded", "lantern-bullseye", "bullseye-lantern"].map(id => [id, [{
+  ...Object.fromEntries(["lantern-hooded", "hooded-lantern", "lantern-bullseye", "bullseye-lantern"].map(id => [id, [{
     ...onSelf("blfx.spell.cast.light_flare.1.center.color1", null, 1), activity: "utility",
     note: "replaces BLFX's built-in lantern macro, which writes the token light (the combat engine owns it)" }]])),
 
@@ -148,12 +117,10 @@ export const ANIMATIONS = Object.freeze({
     "blfx.sound.ability.bite.1", { scale: 1.5, trigger: "afterAttack" }), activity: "attack", note: "dhampir bite: fangs on the target" }]])),
 
   /* ---- Clerc (Manuel des joueurs) ---- */
-  // BLFX n'anime ni le Renvoi ni la Calcination. Le Conduit divin a deux activités de sauvegarde (Étincelle divine, Renvoi) : celle du
-  // Renvoi seule. Le SRD de dnd5e 6.1 retire l'activité de l'item Calcination et en fait une troisième activité du Conduit divin,
-  // « Sear Undead » (rprxorXdFoHbRERZ) ; les fiches du Manuel et du SRD 6.0 gardent l'ancienne (fW3U8L8Ca9a6O9Wx) : les deux sont animées.
-  "channel-divinity": [turnUndead("aOptL5pMaj3WtR8S", false), turnUndead("rprxorXdFoHbRERZ", true)],
-  "channel-divinity-cleric": [turnUndead("aOptL5pMaj3WtR8S", false), turnUndead("rprxorXdFoHbRERZ", true)],
-  "sear-undead": [turnUndead("fW3U8L8Ca9a6O9Wx", true)],
+  "channel-divinity": [turnUndead("aOptL5pMaj3WtR8S")],
+  "channel-divinity-cleric": [turnUndead("aOptL5pMaj3WtR8S")],
+  "turn-undead": [turnUndead()],
+  "channel-divinity-turn-undead": [turnUndead()],
 
   /* ---- Invocations sans animation BLFX (issue dnd5e-combat#38) ---- */
   // BLFX 3.5.4 anime à la pose (« After Summon ») Bête, Fée, Mort-vivant, Aberration, Élémentaire, Construct, Animation des morts…
@@ -162,10 +129,10 @@ export const ANIMATIONS = Object.freeze({
     "blfx.spell.cast.impact.holy_light2.color1", "blfx.sound.misc.impact.radiant1.1", { note: "celestial spirit: holy light" })],
   "summon-fiend": [summon("blfx.spell.cast.swirl1.fire1.orange", "blfx.sound.spell.cast.fire.1",
     "blfx.misc.spell.bubble1.explosion1.fire.above.orange", "blfx.sound.misc.impact.fire1.2", { note: "fiendish spirit: hellfire" })],
-  "summon-dragon": [summon("blfx.spell.cast.swirl1.magic1.light_wheels.1.color1", "blfx.sound.misc.impact.summon1.3",
-    "blfx.spell.impact.thunderous_smite.1.color1", "blfx.sound.ability.roar.dragon.4", { scale: 2.5, note: "draconic spirit: roar" })],
-  "conjure-elemental": [summon("blfx.spell.cast.swirl1.magic1.light_wheels.1.color1", "blfx.sound.misc.impact.summon1.3",
-    "blfx.spell.template.circle.school.conjuration1.loop.color1", "blfx.sound.misc.teleport1.conjure1.summon1.2")],
+  ...Object.fromEntries(["summon-draconic-spirit", "summon-dragon"].map(id => [id, [summon("blfx.spell.cast.swirl1.magic1.light_wheels.1.color1", "blfx.sound.misc.impact.summon1.3",
+    "blfx.spell.impact.thunderous_smite.1.color1", "blfx.sound.ability.roar.dragon.4", { scale: 2.5, note: "draconic spirit: roar" })]])),
+  ...Object.fromEntries(["conjure-animals", "conjure-woodland-beings", "conjure-minor-elementals", "conjure-celestial", "conjure-elemental", "conjure-fey"].map(id => [id, [summon("blfx.spell.cast.swirl1.magic1.light_wheels.1.color1", "blfx.sound.misc.impact.summon1.3",
+    "blfx.spell.template.circle.school.conjuration1.loop.color1", "blfx.sound.misc.teleport1.conjure1.summon1.2")]])),
   "animate-objects": [summon("blfx.spell.cast.swirl1.magic1.light_wheels.1.color1", "blfx.sound.misc.impact.summon1.1",
     "blfx.spell.template.circle.school.conjuration1.loop.color1", "blfx.sound.misc.teleport1.conjure1.summon1.4", { scale: 1.5 })],
   "create-undead": [summon("blfx.spell.template.circle.school.necromancy1.loop.color1", "blfx.sound.spell.summon_undead1.complete.1",

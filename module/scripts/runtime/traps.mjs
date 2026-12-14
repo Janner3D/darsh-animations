@@ -41,13 +41,18 @@ function areaOf(region) {
 export function playTrap({ actor, activity=null, targets=[], region=null, effectRegion=null }={}) {
   // BLFX > JB2A + PSFX > Token Magic FX > rendu autonome par défaut (fenêtre « Sources d'animation », runtime/sources.mjs) : sans les deux premiers, une lueur rouge et une
   // onde, ou un anneau rouge, sur chaque victime — un piège est toujours une mauvaise nouvelle.
+  if ( activity?.item?.system?.source?.rules === "2024" || actor?.system?.source?.rules === "2024" ) {
+    return { skipped: "not a legacy trap" };
+  }
+  targets = [...new Set(targets)];
   const backend = pick("traps");
   if ( !backend ) return { skipped: "traps turned off" };
   if ( !TABLES[backend] ) return playTrapFallback(backend, targets);
   const { traps, byDamage } = TABLES[backend];
   // Source de compendium : `_stats.compendiumSource`, ou l'ancien drapeau `core.sourceId` (acteur copié à la main).
   const sourceId = actor?._stats?.compendiumSource ?? actor?.flags?.core?.sourceId;
-  const parts = trapParts({ id: actor?.id, sourceId, damageTypes: damageTypes(activity) }, traps, byDamage);
+  const parts = trapParts({ id: actor?.id, sourceId, actorName: actor?.name,
+    identifier: activity?.item?.system?.identifier, damageTypes: damageTypes(activity) }, traps, byDamage);
   if ( !parts.length ) return { skipped: "no animation for this trap" };
   const area = areaOf(effectRegion ?? region);
   const onScene = targets.map(t => t?.object).filter(Boolean);

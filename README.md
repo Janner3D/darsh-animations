@@ -1,12 +1,12 @@
-# DAS · Animations (`darsh-animations`)
+# DAS Legacy · Animations (`darsh-animations`)
 
-[![Tests](https://github.com/Darshyne/darsh-animations/actions/workflows/tests.yml/badge.svg)](https://github.com/Darshyne/darsh-animations/actions/workflows/tests.yml)
+[![Tests](https://github.com/Janner3D/darsh-animations/actions/workflows/tests.yml/badge.svg?branch=codex%2F2014-rules)](https://github.com/Janner3D/darsh-animations/actions/workflows/tests.yml)
 
 **[Website](https://darshyne.github.io)** · **[Discord](https://discord.gg/PDSq8dYdTP)** (questions, bugs, ideas)
 
 > **Beta.** Darshyne's Automation Suite is still in beta: not every spell and feature is covered yet, and things may change
 > between versions. If something doesn't behave as it should, tell us on [Discord](https://discord.gg/PDSq8dYdTP) or
-> [open an issue](https://github.com/Darshyne/darsh-animations/issues).
+> [open an issue](https://github.com/Janner3D/darsh-animations/issues).
 
 Part of **Darshyne's Automation Suite (DAS)**. BLFX (Boss Loot) animations for the abilities BLFX does not
 recognise by itself: Ravenloft: The Horrors Within, third-party creatures, high-level Player's Handbook spells.
@@ -15,7 +15,7 @@ The module adds its animations to BLFX's **Custom Auto-Rec** when the world load
 plays them. Your own custom animations are kept.
 
 Two things BLFX cannot see are played by the module itself, through Sequencer: traps (no source token), and
-**walls drawn point by point** by DAS · Core (Wall of Fire: a looping wall of flames along each segment, or a
+**walls drawn point by point** by DAS Legacy · Core (Wall of Fire: a looping wall of flames along each segment, or a
 ring, for as long as the spell's region is on the scene).
 
 **Potions and consumables** get visual feedback too, played by the module when the item is used: a potion drunk
@@ -61,19 +61,19 @@ own, translated, names).
 
 ## Animation sources
 
-Module settings → **"Animation sources"** (GM only; a tool of the DAS settings window when DAS · Core is active) shows:
+Module settings → **"Animation sources"** (GM only; a tool of the DAS settings window when DAS Legacy · Core is active) shows:
 
 - **Detection** — BLFX, JB2A (free or Premium), PSFX, Token Magic FX, Automated Animations and Sequencer, with their
   state and version, and what to fix (Sequencer missing, both JB2A versions active, PSFX missing, the BLFX setting
   "Custom Auto-Rec Updates" not ticked, a module installed but not enabled).
-- **Source order** — drag the rows or use the arrows; untick a source so DAS · Animations stops using it. Default:
-  BLFX, Automated Animations + JB2A + PSFX (your **customised** AA animations only), DAS · Animations + JB2A + PSFX, Token
+- **Source order** — drag the rows or use the arrows; untick a source so DAS Legacy · Animations stops using it. Default:
+  BLFX, Automated Animations + JB2A + PSFX (your **customised** AA animations only), DAS Legacy · Animations + JB2A + PSFX, Token
   Magic FX, built-in.
 - **By domain** — attacks and spells, conditions, consumables, traps, spell walls, spell areas, door locks, summons:
   the source that will play with what is installed, and a box to turn the domain off.
 
 BLFX always stays first when it is active: it plays whatever its Auto-Rec recognises by itself, and the other sources
-give way to it for those items. Unticking it only stops what DAS · Animations asks of it (consumables, traps, walls,
+give way to it for those items. Unticking it only stops what DAS Legacy · Animations asks of it (consumables, traps, walls,
 doors, smites).
 
 ## Animated tokens for summons
@@ -95,27 +95,25 @@ enough; JB2A Premium offers many more looks (weapons, styles, colours).
 
 ## Reporting a bug
 
-DAS · Core has a built-in bug report. Right after the problem, before reloading: *Game Settings* tab → **DAS Settings** →
+DAS Legacy · Core has a built-in bug report. Right after the problem, before reloading: *Game Settings* tab → **DAS Settings** →
 *General* → **DAS bug report** → *Open the report* (or right-click a token → **Bug report…**). It gathers your Foundry,
 dnd5e and DAS versions, your active modules, the errors DAS recorded (on the active GM, the players' too) and the engine's
 latest actions. Player names become roles and the world name is hidden; nothing leaves your computer until you click.
 
-Then [open a bug report](https://github.com/Darshyne/darsh-animations/issues/new?template=bug-report.yml): say what happens, what you
+Then [open a bug report](https://github.com/Janner3D/darsh-animations/issues/new?template=bug-report.yml): say what happens, what you
 expected and how to make it happen again, and paste the report (**Copy** in its window). The window's **Open on GitHub**
 button also opens a new issue with the report already in it. Never paste text from a book: this tracker is public.
 
-Without DAS · Core (this module can run without it), copy the red lines of the browser console (F12) instead.
+Without DAS Legacy · Core (this module can run without it), copy the red lines of the browser console (F12) instead.
 
 Questions are welcome on [Discord](https://discord.gg/PDSq8dYdTP); a bug reported there is copied here, so GitHub stays the
 one list to follow.
 
-## Installation
+## Legacy 2014 development build
 
-In Foundry (or on The Forge), *Install Module* → paste the manifest URL:
+This fork adapts [Darshyne’s original module](https://github.com/Darshyne/darsh-animations). Copy the module directory from codex/2014-rules to Data/modules/darsh-animations. Use Foundry 14 and dnd5e 6.x with Legacy rules. Only one edition can use this module ID. It works standalone. If using Core, enable Legacy Core 0.305.0 or later and disable Midi-QOL.
 
-```
-https://github.com/Darshyne/darsh-animations/releases/latest/download/module.json
-```
+The default search uses the legacy SRD. The module recognizes 2014 potions, thrown flasks, Turn Undead, conjuration spells and GM-authored traps. Exact choices depend on installed providers. Explicit 2024 items are excluded from Legacy matching. No commercial assets or private catalogues are bundled.
 
 > **Install an animation source yourself.** The module declares no dependency (not even a recommended one), so
 > installing it offers nothing else to install. None of these is required:
@@ -128,7 +126,7 @@ https://github.com/Darshyne/darsh-animations/releases/latest/download/module.jso
   **PSFX** (`psfx` or `psfx-patreon`) if present, otherwise **Token Magic FX** (`tokenmagic`), otherwise the built-in ring; nothing else
   is needed.
 - With BLFX: in the Boss Loot module settings, tick **"BLFX Custom Auto-Rec Updates"**, then reload.
-- Enable "DAS · Animations". On the next load, the console reports what was added.
+- Enable "DAS Legacy · Animations". On the next load, the console reports what was added.
 
 ## Translations
 
@@ -171,7 +169,7 @@ The hook is called once, at `setup` (so before the `ready` sync). The same is av
 - `npm run inventaire` — regenerates `prive/docs/inventaire.md` and `prive/docs/table.md` (what is covered, what
   is missing), from the sibling repositories.
 
-In-game checks run through the DAS · Core scenario runner (MCP connector), from the engine's repository:
+In-game checks run through the DAS Legacy · Core scenario runner (MCP connector), from the engine's repository:
 `node tools/scenario.mjs "../Foundry dnd5e animations/tools/scenarios"`.
 
 ## License
@@ -179,3 +177,13 @@ In-game checks run through the DAS · Core scenario runner (MCP connector), from
 Code under the MIT license (see `LICENSE`). Works best with the premium Boss Loot (BLFX) module, which is not provided:
 this module contains none of its files, only names of animations to request from it. Not affiliated with, nor
 endorsed by, Wizards of the Coast.
+
+## Cross-module regression tests
+
+[View GitHub Actions runs](https://github.com/Janner3D/darsh-animations/actions/workflows/tests.yml?query=branch%3Acodex%2F2014-rules)
+
+Every push to `codex/2014-rules` and every pull request using this workflow runs the Core, Combat UI, Loot & Trade, Shadows & Ambience and Animations suites on Ubuntu with Node 22. The triggering repository uses the event commit (the proposed merge for a pull request). The other four repositories use their latest `codex/2014-rules` commits. Check the run summary for the five exact revisions.
+
+To repeat the checks manually, select **Tests** in GitHub Actions, choose **Run workflow** and select **codex/2014-rules**. From GitHub CLI use `gh workflow run tests.yml --repo Janner3D/darsh-animations --ref codex/2014-rules`.
+
+The runner installs locked dependencies, runs Vitest and ESLint in each repository, checks Core's generated reference and tests the companion contracts against that checkout. Release testing still needs an isolated Foundry installation for multiplayer, licensed content and the installed dnd5e stylesheet. This workflow has read-only repository access and does not publish releases.

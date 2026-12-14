@@ -19,7 +19,7 @@ import { MENUS, englishKeys, normalize, resolveLabel, aaWhich } from "../core/aa
 import { renderer } from "./renderer.mjs";
 import { before, chain, domainOf, pick } from "./sources.mjs";
 import { summonsWouldPlay } from "./summons.mjs";
-import { identifiersOf, silenced } from "./registry.mjs";
+import { identifiersOf, revised, silenced } from "./registry.mjs";
 
 /**
  * « Le rendu des attaques jouera-t-il cet objet ? » (runtime/strikes.mjs, `strikesWouldPlay`), reçu à `registerAA` : ce rendu
@@ -135,7 +135,7 @@ function onWorkflowStart(data, animation) {
   if ( data?.[SMITE_MARK] || !animation ) return;
   if ( data?.activeEffect ) return onEffectStart(data);
   const item = data?.item;
-  if ( item?.documentName !== "Item" ) return;
+  if ( item?.documentName !== "Item" || revised(item) ) return;
   const activity = data.activity ?? null;
   const isTemplate = !!data.isTemplate;
   const kind = aaKind(item, { activity, isTemplate });
@@ -188,7 +188,7 @@ function onEffectStart(data) {
 export function aaKind(item, { activity=null, isTemplate=false }={}) {
   if ( !aaActive() || (item?.documentName !== "Item") ) return null;
   let autorecDisabled = false;
-  try { autorecDisabled = !!game.settings.get(AA, "disableAutoRec"); } catch {}
+  try { autorecDisabled = !!game.settings.get(AA, "disableAutoRec"); } catch { /* Optional provider unavailable. */ }
   return aaWhich({
     itemFlags: item.flags?.autoanimations ?? null, activityFlags: activity?.flags?.autoanimations ?? null, autorecDisabled,
     settings: autorec(), keys: keysOf(item, activity), nativeNames: nativeNamesOf(item, activity), itemName: item.name, isTemplate,

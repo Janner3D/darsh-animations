@@ -74,7 +74,7 @@ beforeEach(async () => {
   globalThis.Hooks = { on: (name, fn) => { (hooks[name] ??= []).push(fn); }, once: () => {} };
   globalThis.game = {
     users: { activeGM: { isSelf: true } },
-    modules: new Map([["JB2A_DnD5e", { active: true }], [ENGINE, { active: true, api: {} }]]),
+    modules: new Map([["JB2A_DnD5e", { active: true }], [ENGINE, { active: true, api: { active: true, theater: { active: () => false }, levelAtLeast: () => true } }]]),
     messages: new Map(),
     settings: { register: () => {}, get: () => { throw new Error("not registered"); } }
   };
@@ -99,7 +99,7 @@ describe("avec DAS · Core : une utilisation, un seul rendu", () => {
   });
 
   it("un sort de soin : l'incantation à l'ouverture, puis le soin une fois appliqué", async () => {
-    await use(healing("spell", { identifier: "soin-maison", school: "abj" }));
+    await use(healing("spell", { identifier: "soin-maison", school: "evo" }));
     expect(plays).toHaveLength(2);
     expect(plays[0].some(file => file.startsWith("jb2a.cast_generic"))).toBe(true);
     expect(plays[1].some(file => file.startsWith("jb2a.healing_generic"))).toBe(true);

@@ -32,7 +32,6 @@ const teleports = new Map();
 /** Le délai avant de jouer un utilitaire depuis sa carte quand DAS · Core ne l'a pas résolu (il n'ouvre de résolution qu'avec des cibles). */
 const UTILITY_FALLBACK_MS = 1200;
 
-const setting = key => { try { return game.settings.get(MODULE_ID, key); } catch { return true; } };
 
 
 /** Le résumé que core/strikes.mjs lit. */

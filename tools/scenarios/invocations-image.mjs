@@ -29,7 +29,7 @@ export default {
     const target = await ctx.token("Cible");
     const grid = await ctx.gridSize();
     const p = await ctx.position(caster);
-    const sceneId = (await ctx.scene()).sceneId;
+    await ctx.scene();
     const created = [];
     ctx.restore(async () => {
       for ( const id of created ) await ctx.call("delete-scene-object", { type: "Token", objectId: id }).catch(() => {});

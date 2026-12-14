@@ -1,18 +1,19 @@
 import { afterEach, describe, expect, it } from "vitest";
 import {
   DOOR_UNLOCKED_HOOK, FEEDBACK_HOOK, MOVES_WILLINGLY_HOOK, NOISE_HOOK, RESOLUTION_HOOK, USAGE_HOOK, areaBurning,
-  engineMessageFlags, engineResolves, engineTargeting, isEngineMark, smiteFlag
+  engineMessageFlags, engineResolves, engineTargeting, isEngineMark, legacyWorld, smiteFlag
 } from "../module/scripts/adapter/engine.mjs";
 
-/** A fake `game` whose module list holds the engine (or not), with its `automationLevel` setting (or a failing read). */
-function withEngine(mod, level="full") {
+function withEngine(mod, rules="legacy", midi=false) {
   globalThis.game = {
-    modules: { get: id => ((id === "dnd5e-combat") ? mod : undefined) },
+    system: { id: "dnd5e" },
+    modules: new Map([["dnd5e-combat", mod], ["midi-qol", { active: midi }]]),
     settings: { get: (scope, key) => {
-      if ( (scope !== "dnd5e-combat") || (key !== "automationLevel") || (level === null) ) throw new Error("not registered");
-      return level;
+      if ( scope !== "dnd5e" || key !== "rulesVersion" || !rules ) throw new Error("not registered");
+      return rules;
     } }
   };
+  globalThis.foundry = { utils: { isNewerVersion: (a, b) => a.localeCompare(b, "en", { numeric: true }) > 0 } };
 }
 
 afterEach(() => {
@@ -30,35 +31,61 @@ describe("adapter/engine.mjs — the only reader of DAS · Core", () => {
     expect(MOVES_WILLINGLY_HOOK).toBe("dnd5e-combat.movesWillingly");
   });
 
-  it("engineTargeting: the engine's targeting while active, else null", () => {
-    const state = { activity: "Activity.x", kind: "area" };
-    withEngine({ active: true, api: { ui: { targeting: () => state } } });
-    expect(engineTargeting()).toBe(state);
-    withEngine({ active: true, api: { ui: { targeting: () => null } } });
-    expect(engineTargeting()).toBeNull();
-    withEngine({ active: false, api: { ui: { targeting: () => state } } });
-    expect(engineTargeting()).toBeNull();
-    withEngine({ active: true, api: {} });
-    expect(engineTargeting()).toBeUndefined();
-    withEngine(undefined);
-    expect(engineTargeting()).toBeNull();
+  it("allows standalone legacy worlds with or without Midi and rejects unconfirmed 2014 rules", () => {
+    withEngine(undefined, "legacy", true);
+    expect(legacyWorld(true)).toBe(true);
+    withEngine({ active: false });
+    expect(legacyWorld(true)).toBe(true);
+    game.system.id = "other";
+    expect(legacyWorld()).toBe(false);
+    withEngine(undefined, "modern");
+    expect(legacyWorld()).toBe(false);
+    withEngine(undefined, null);
+    expect(legacyWorld()).toBe(false);
   });
 
-  it("engineResolves: active engine, not Theatre of the Mind, not « essentials »", () => {
-    withEngine({ active: true, api: { theater: { active: () => false } } });
+  it("requires the active Legacy fork at 0.305.0 or newer and checks API readiness only at ready", () => {
+    const core = { active: true, version: "0.305.0", title: "DAS Legacy · Core (2014)" };
+    withEngine(core);
+    expect(legacyWorld()).toBe(true);
+    expect(legacyWorld(true)).toBe(false);
+    core.api = { active: true };
+    expect(legacyWorld(true)).toBe(true);
+    withEngine(core, "legacy", true);
+    expect(legacyWorld()).toBe(false);
+    withEngine({ ...core, version: "0.304.99" });
+    expect(legacyWorld()).toBe(false);
+    withEngine({ ...core, title: "DAS Core" });
+    expect(legacyWorld()).toBe(false);
+    withEngine({ ...core, title: "", url: "https://github.com/Janner3D/dnd5e-combat", version: "0.306.0" });
+    expect(legacyWorld(true)).toBe(true);
+  });
+
+  it("uses only active targeting and handles missing or failed APIs", () => {
+    const state = { activity: "Activity.x", kind: "area" };
+    const api = { active: true, ui: { targeting: () => state } };
+    withEngine({ active: true, api });
+    expect(engineTargeting()).toBe(state);
+    for ( const mod of [undefined, { active: false, api }, { active: true, api: { ...api, active: false } },
+      { active: true, api: { active: true } }, { active: true, api: { active: true, ui: {
+        targeting: () => { throw new Error("unavailable"); }
+      } } }] ) {
+      withEngine(mod);
+      expect(engineTargeting()).toBeNull();
+    }
+  });
+
+  it("defers cards only to an active resolver in assisted or higher, outside Theatre of the Mind", () => {
+    const api = { active: true, theater: { active: () => false }, levelAtLeast: min => min === "assisted" };
+    withEngine({ active: true, api });
     expect(engineResolves()).toBe(true);
-    withEngine({ active: true, api: { theater: { active: () => false } } }, "essentials");
-    expect(engineResolves()).toBe(false);
-    withEngine({ active: true, api: { theater: { active: () => true } } });
-    expect(engineResolves()).toBe(false);
-    withEngine({ active: true, api: { theater: { active: () => { throw new Error("boom"); } } } });
-    expect(engineResolves()).toBe(true);
-    withEngine({ active: true, api: {} }, null);
-    expect(engineResolves()).toBe(true);
-    withEngine({ active: false, api: {} });
-    expect(engineResolves()).toBe(false);
-    withEngine(undefined);
-    expect(engineResolves()).toBe(false);
+    for ( const mod of [undefined, { active: false, api }, { active: true, api: { ...api, active: false } },
+      { active: true, api: { ...api, levelAtLeast: () => false } },
+      { active: true, api: { ...api, theater: { active: () => true } } },
+      { active: true, api: { ...api, theater: { active: () => { throw new Error("unavailable"); } } } }] ) {
+      withEngine(mod);
+      expect(engineResolves()).toBe(false);
+    }
   });
 
   it("reads the engine's flags on chat cards", () => {
@@ -66,7 +93,7 @@ describe("adapter/engine.mjs — the only reader of DAS · Core", () => {
     const message = { flags: { "dnd5e-combat": { smite, sneak: { target: "Token.b" } } },
       getFlag: (scope, key) => message.flags[scope]?.[key] };
     expect(smiteFlag(message)).toBe(smite);
-    expect(smiteFlag({})).toBeUndefined();
+    expect(smiteFlag({ getFlag: () => { throw new Error("unknown scope"); } })).toBeUndefined();
     expect(engineMessageFlags(message)).toBe(message.flags["dnd5e-combat"]);
     expect(engineMessageFlags({ flags: {} })).toEqual({});
   });

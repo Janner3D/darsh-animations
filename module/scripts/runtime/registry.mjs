@@ -64,18 +64,23 @@ export const aliases = () => current.aliases;
 export const bearer = () => current.bearer;
 
 /** Is this object silenced by a per-item choice (« none »)? Read by every family this module plays. */
+export function revised(item) {
+  return String(item?.system?.source?.rules) === "2024";
+}
+
 export function silenced(item) {
+  if ( revised(item) ) return true;
   const id = item?.system?.identifier;
   return !!id && current.none.has(id);
 }
 
 /** The identifiers an object plays as, its own first (`["my-fire-bolt", "fire-bolt"]`): its aliases followed. */
-export const identifiersOf = item => aliasChain(item?.system?.identifier ?? null, current.aliases).filter(Boolean);
+export const identifiersOf = item => revised(item) ? [] : aliasChain(item?.system?.identifier ?? null, current.aliases).filter(Boolean);
 
 /**
  * The identifier to look up in a table keyed by identifier (walls, areas, consumables, summon art): the object's own when the
  * table knows it, else the first of its aliases that it knows, else its own.
  */
-export const identifierIn = (item, table) => resolveIn(item?.system?.identifier ?? null, current.aliases, table);
+export const identifierIn = (item, table) => revised(item) ? null : resolveIn(item?.system?.identifier ?? null, current.aliases, table);
 
 export const registered = () => Object.fromEntries(Array.from(REGISTERED, ([s, t]) => [s, Object.keys(t.animations)]));

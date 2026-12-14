@@ -255,7 +255,7 @@ export function areaState({ regionId }={}) {
   const fx = canvas.scene.regions.find(r => r.flags?.[MODULE_ID]?.areaFx === regionId) ?? null;
   const entry = companions.get(regionId) ?? null;
   let jb2aEffects = null;
-  try { jb2aEffects = (globalThis.Sequencer?.EffectManager?.getEffects?.({ name: fxName(regionId) }) ?? []).length; } catch {}
+  try { jb2aEffects = (globalThis.Sequencer?.EffectManager?.getEffects?.({ name: fxName(regionId) }) ?? []).length; } catch { /* Optional provider unavailable. */ }
   return {
     plan: areaPlan(region), jb2a: entry?.jb2a ?? null, jb2aEffects,
     fx: fx ? { id: fx.id, preset: fx.flags?.tokenmagic?.options?.tmfxPreset ?? null, filters: (fx.flags?.tokenmagic?.filters ?? []).map(f => f.tmFilters?.tmFilterId) } : null

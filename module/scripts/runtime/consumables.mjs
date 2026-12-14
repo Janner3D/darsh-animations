@@ -23,7 +23,7 @@ const isExecutor = () => game.users.activeGM?.isSelf === true;
 function summary(item) {
   const activities = [...(item?.system?.activities ?? [])];
   return {
-    type: item?.type, subtype: item?.system?.type?.value, identifier: identifierIn(item, BY_IDENTIFIER) ?? "",
+    rules: item?.system?.source?.rules, type: item?.type, subtype: item?.system?.type?.value, identifier: identifierIn(item, BY_IDENTIFIER) ?? "",
     activities: activities.map(a => ({
       type: a.type,
       damageTypes: (a.damage?.parts ?? []).flatMap(p => [...(p.types ?? [])]),

@@ -108,7 +108,7 @@ export const SIGNATURES = Object.freeze({
 /** Une partie d'impact pour les pièges et les murs (forme de data/traps.mjs). */
 const impact = (type, extra={}) => ({ at: "targets", ...IMPACTS[type], ...extra });
 
-/** Pièges du DMG 2024, mêmes clés que data/traps.mjs TRAPS. */
+/** Pièges du DMG 2014, mêmes clés que data/traps.mjs TRAPS. */
 export const TRAPS = Object.freeze({
   dmgPoisonedDarts: [impact("piercing"), impact("poison", { delay: 350, sound: undefined })],
   dmgPoisonedNeedl: [impact("piercing", { scale: 0.9 }), impact("poison", { delay: 300, sound: undefined })],

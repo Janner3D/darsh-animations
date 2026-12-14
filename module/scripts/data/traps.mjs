@@ -4,8 +4,8 @@
  * pose les pièges annonce leur déclenchement par un hook public (`darsh-loot.trapFired`) ; on joue alors nous-mêmes, par
  * Sequencer, avec les animations et les sons du pack BLFX (runtime/traps.mjs).
  *
- * Clé : l'acteur piège — son id, ou celui de sa source dans un compendium (`_stats.compendiumSource`). Les pièges du DMG 2024
- * ont tous le même nom d'objet (« Déclencher le piège ») et l'identifiant `new-item` : ni l'un ni l'autre ne les distingue.
+ * Les acteurs personnalisés de Loot se reconnaissent par identifiant d’objet ou nom d’acteur.
+ * Les anciennes clés restent communes aux deux bibliothèques visuelles.
  *
  * Une partie :
  *   at          "area" : au centre de la zone d'effet, à la taille de sa boîte ; "targets" : sur chaque cible
@@ -19,6 +19,23 @@
  * Sans entrée pour son acteur, un piège reçoit l'impact du premier type de dégâts de son activité sur chaque cible
  * (BY_DAMAGE) ; sans dégâts, rien.
  */
+
+// The 2014 SRD describes traps but does not supply a fixed trap Actor pack. Loot lets the GM
+// supply an activity. Use exact identifiers, including non-damaging traps such as Falling Net.
+export const LEGACY_TRAPS = Object.freeze({
+  "collapsing-roof": "dmgCollapsingRoo",
+  "falling-net": "dmgFallingNetTra",
+  "fire-breathing-statue": "dmgFireCastingSt",
+  "simple-pit": "dmgHiddenPitTrap",
+  "hidden-pit": "dmgHiddenPitTrap",
+  "locking-pit": "dmgHiddenPitTrap",
+  "spiked-pit": "dmgSpikedPitTrap",
+  "poison-darts": "dmgPoisonedDarts",
+  "poison-needle": "dmgPoisonedNeedl",
+  "rolling-sphere": "dmgRollingStoneT",
+  "poisonous-gas": "dmgPoisonousGas0",
+  "quicksand": "dmgQuicksandPit0"
+});
 
 const impact = (type, extra={}) => ({ at: "targets", animation: `blfx.spell.impact.damage.${type}.1.color1`, ...extra });
 

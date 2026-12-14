@@ -1,20 +1,20 @@
 {
   "id": "darsh-animations",
-  "title": "DAS · Animations",
-  "description": "BLFX animations for the abilities Boss Loot does not recognise by itself (Ravenloft, third-party creatures, high-level spells): a table keyed by dnd5e identifier, added to the BLFX Custom Auto-Rec without overwriting the GM's own entries. Other modules can add their own entries. Also plays the traps announced by the darsh-loot.trapFired hook (DMG 2024 traps), spell walls, the spell areas nothing else animates, and visual feedback for potions and consumables — with BLFX, otherwise JB2A (free or Patreon) and PSFX sounds, otherwise Token Magic FX, otherwise a built-in coloured ring. Makes Automated Animations recognise translated items in every language (French table included) and keeps it from doubling BLFX.",
-  "version": "0.19.0",
+  "title": "DAS Legacy · Animations (2014)",
+  "description": "Animation support for 2014 dnd5e rules, including Legacy Core spells, Loot & Trade traps, consumables and conditions. Optional BLFX, JB2A, PSFX, Token Magic FX and Automated Animations integration with built-in feedback for consumables.",
+  "version": "0.20.0",
   "authors": [
     {
       "name": "Darshyne"
     }
   ],
-  "url": "https://github.com/Darshyne/darsh-animations",
-  "license": "https://github.com/Darshyne/darsh-animations/blob/main/LICENSE",
-  "manifest": "https://github.com/Darshyne/darsh-animations/releases/latest/download/module.json",
-  "download": "https://github.com/Darshyne/darsh-animations/releases/latest/download/module.zip",
+  "url": "https://github.com/Janner3D/darsh-animations",
+  "license": "https://github.com/Janner3D/darsh-animations/blob/codex/2014-rules/LICENSE",
+  "manifest": "https://github.com/Janner3D/darsh-animations/releases/latest/download/module.json",
+  "download": "https://github.com/Janner3D/darsh-animations/releases/latest/download/module.zip",
   "compatibility": {
     "minimum": "14",
-    "verified": "14.371"
+    "verified": "14.370"
   },
   "relationships": {
     "systems": [

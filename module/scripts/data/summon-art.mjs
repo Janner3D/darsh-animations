@@ -3,7 +3,7 @@
  * baileywiki) : l'Arme spirituelle devient l'arme spectrale animée de JB2A, la Sphère de feu sa sphère, etc. Seul le token posé
  * change, jamais un acteur (runtime/summon-art.mjs).
  *
- * Clé = identifiant dnd5e du sort (celui du Manuel des joueurs 2024) ; `ALIASES` donne l'identifiant du SRD quand il diffère.
+ * Clé = identifiant dnd5e du sort (nom historique du sort) ; `ALIASES` donne l'identifiant du SRD quand il diffère.
  * Une entrée :
  * - `family` : le préfixe Sequencer des variantes. Les variantes proposées au lanceur sont lues À L'EXÉCUTION dans la base de
  *   Sequencer sous ce préfixe : JB2A gratuit en offre quelques-unes, JB2A Premium bien plus, sans qu'aucun nom du Premium soit écrit ici.

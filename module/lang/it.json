@@ -1,4 +1,5 @@
 {
+  "DARSHANIM.LegacyRequired": "Animazioni richiede le regole Legacy. Se Core è attivo, usa DAS Legacy Core 0.305.0 o successivo.",
   "DARSHANIM.Sync.Interdit": "DAS · Animations: attiva l'impostazione di BLFX «BLFX Custom Auto-Rec Updates» (impostazioni del modulo Boss Loot), poi ricarica. Permette a questo modulo di aggiungere le proprie animazioni all'Auto-Rec personalizzato; le tue voci vengono conservate.",
   "DARSHANIM.Sync.Problemes": "DAS · Animations: {n} animazione/i non inviata/e a BLFX — dettagli nella console.",
   "DARSHANIM.Sync.Echec": "DAS · Animations: BLFX non ha confermato l'importazione dell'Auto-Rec personalizzato — dettagli nella console.",

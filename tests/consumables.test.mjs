@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { classify, filtersDuration, fill, pickBackend, tokenMagicFilters } from "../module/scripts/core/consumables.mjs";
 import { BLFX_BUILTIN, BLFX_RECIPES, BY_IDENTIFIER, COLORS, IMPACT, KINDS, MOODS, NATIVE, SIGNATURES, TOKENMAGIC_RECIPES }
   from "../module/scripts/data/consumables.mjs";
@@ -24,12 +24,35 @@ describe("classement d'un consommable", () => {
     expect(classify(consumable("potion", "potion-maison", [{ type: "cast" }]), data))
       .toEqual({ kind: "potion", color: "purple", mood: "positive", damage: null, signature: null });
   });
-  it("flasques lancées (sauvegardes en 2024) : la sorte et les dégâts de l'éclaboussure", () => {
-    expect(classify(consumable("potion", "alchemists-fire", [{ type: "save", damageTypes: ["fire"] }]), data))
-      .toMatchObject({ kind: "thrown", color: "orange", mood: "negative", damage: "fire" });
-    expect(classify(consumable("potion", "holy-water", [{ type: "save", damageTypes: ["radiant"] }]), data).damage).toBe("radiant");
-    expect(classify(consumable("potion", "oil", [{ type: "save" }, { type: "damage", damageTypes: ["fire"] }]), data))
-      .toMatchObject({ kind: "thrown", color: "orange", damage: null });
+  it.each([
+    ["alchemists-fire", "potion", "fire"], ["acid-vial", "potion", "acid"],
+    ["flask-of-holy-water", "potion", "radiant"], ["oil-flask", "trinket", null]
+  ])("2014 SRD attack %s animates towards the target only", async (identifier, subtype, damage) => {
+    const { planConsumable } = await import("../module/scripts/runtime/consumables.mjs");
+    const activity = { type: "attack", target: { affects: { type: "creature" } } };
+    const item = { type: "consumable", system: { identifier, type: { value: subtype }, source: { rules: "2014" }, activities: [activity] } };
+    const user = { id: "user" }, victim = { id: "victim" };
+    vi.stubGlobal("game", { modules: new Map() });
+    try {
+      expect(planConsumable({ item, activity, user, targets: [victim] }, "native"))
+        .toMatchObject({ kind: "thrown", damage, targets: [victim] });
+      expect(planConsumable({ item, activity, user }, "native").skipped).toBeTruthy();
+      item.system.source.rules = "2024";
+      expect(planConsumable({ item, activity, user, targets: [victim] }, "native").skipped).toBeTruthy();
+    } finally { vi.unstubAllGlobals(); }
+  });
+  it("2014 antitoxin is beneficial despite its poison subtype", () => {
+    expect(classify(consumable("poison", "antitoxin"), data)).toMatchObject({ kind: "potion", mood: "positive" });
+  });
+  it("recognizes SRD healing, strength and resistance identifiers", () => {
+    for ( const tier of ["greater", "superior", "supreme"] ) {
+      expect(classify(consumable("potion", `potion-of-${tier}-healing`, [{ type: "heal", healingTypes: ["healing"] }]), data))
+        .toMatchObject({ kind: "heal", color: "red" });
+    }
+    for ( const giant of ["hill", "stone", "frost", "fire", "cloud", "storm"] ) {
+      expect(classify(consumable("potion", `potion-of-${giant}-giant-strength`), data).signature).toBe("grow");
+    }
+    expect(classify(consumable("potion", "potion-of-poison-resistance"), data).signature).toBe("shield");
   });
   it("poisons : le sous-type, et une potion qui ne fait que du poison", () => {
     expect(classify(consumable("poison", "serpent-venom", [{ type: "save", damageTypes: ["poison"] }]), data).kind).toBe("poison");

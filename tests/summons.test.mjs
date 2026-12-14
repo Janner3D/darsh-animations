@@ -20,7 +20,8 @@ describe("apparition d'une invocation (issue dnd5e-combat#38)", () => {
     if ( part.sound ) expect(has(part.sound), part.sound).toBe(true);
   });
   it("les invocations que BLFX 3.5.4 n'anime pas ont une entrée « After Summon »", () => {
-    for ( const id of ["summon-celestial", "summon-fiend", "summon-dragon", "conjure-elemental", "animate-objects", "create-undead"] ) {
+    for ( const id of ["summon-celestial", "summon-fiend", "summon-draconic-spirit", "summon-dragon", "conjure-animals", "conjure-elemental",
+      "conjure-minor-elementals", "conjure-woodland-beings", "conjure-celestial", "conjure-fey", "animate-objects", "create-undead"] ) {
       expect(ANIMATIONS[id]?.[0], id).toMatchObject({ trigger: "afterSummon", template: "summon" });
       expect(ANIMATIONS[id][0].params.HIDDEN_TARGET3 ?? true, id).toBe(true);
     }

@@ -56,10 +56,10 @@ export function detection() {
   const modules = Object.fromEntries(ids.map(id => [id, moduleState(id)]));
   let blfxCustomUpdates = true, blfxAutoRec = true;
   // Read as the game reads it (runtime/blfxmap.mjs), without asking whether BLFX is active: the note shows only when it is.
-  try { blfxCustomUpdates = !!game.settings.get(BLFX, "blfxCustomAutoRecUpdates"); } catch {}
-  try { blfxAutoRec = game.settings.get(BLFX, "blfxAutoRecognition") !== false; } catch {}
+  try { blfxCustomUpdates = !!game.settings.get(BLFX, "blfxCustomAutoRecUpdates"); } catch { /* Optional provider unavailable. */ }
+  try { blfxAutoRec = game.settings.get(BLFX, "blfxAutoRecognition") !== false; } catch { /* Optional provider unavailable. */ }
   let blfxConditions = true;
-  try { blfxConditions = game.settings.get(BLFX, BLFX_CONDITION_SETTING) !== false; } catch {}
+  try { blfxConditions = game.settings.get(BLFX, BLFX_CONDITION_SETTING) !== false; } catch { /* Optional provider unavailable. */ }
   return { modules, sequencer: !!globalThis.Sequence, blfxCustomUpdates, blfxAutoRec, blfxConditions, available: available() };
 }
 

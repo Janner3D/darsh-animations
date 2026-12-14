@@ -82,7 +82,6 @@ const WARHAMMER = melee("jb2a.warhammer.melee.01.{color}", "jb2a.warhammer.melee
 const ARROW = shot("bow", "jb2a.arrow.{element}.{color}", "jb2a.arrow.physical.{color}", "jb2a.arrow.physical.white.01");
 const BOLT = shot("bow", "jb2a.bolt.{element}.{color}", "jb2a.bolt.physical.{color}", "jb2a.bolt.physical.white",
   "jb2a.bolt.physical.orange");
-const BULLET = shot("light", "jb2a.bullet.01.{color}", "jb2a.bullet.01.orange");
 
 /** Variante « feu » des armes du Premium (`<arme>.melee.fire.<couleur>`) : prise d'abord pour une arme aux dégâts de feu en plus. */
 const FIRE = Object.freeze({
@@ -93,7 +92,7 @@ const FIRE = Object.freeze({
 });
 
 /**
- * Les armes du PHB 2024, par arme de base dnd5e (`system.type.baseItem`). `melee` : le coup ; `thrown` : le lancer (mode « thrown ») ;
+ * Les armes du PHB 2014 et les armes à feu optionnelles du DMG, par arme de base dnd5e (`system.type.baseItem`). `melee` : le coup ; `thrown` : le lancer (mode « thrown ») ;
  * `ranged` : le tir ; `fire` : la variante feu (FIRE).
  */
 export const WEAPONS = Object.freeze({
@@ -410,7 +409,7 @@ export const SMITES = Object.freeze({
   "divine-smite": { animation: ["jb2a.divine_smite.target.{color}", "jb2a.divine_smite.target.blueyellow"], color: "yellow",
     sound: FEATURE_SOUNDS.smiteTarget },
   "searing-smite": { damage: "fire" }, "thunderous-smite": { damage: "thunder" }, "wrathful-smite": { damage: "psychic" },
-  "blinding-smite": { damage: "radiant" }, "shining-smite": { damage: "radiant" }, "staggering-smite": { damage: "psychic" },
+  "blinding-smite": { damage: "radiant" }, "staggering-smite": { damage: "psychic" },
   "branding-smite": { damage: "radiant" }, "banishing-smite": { damage: "force" }
 });
 
@@ -425,10 +424,11 @@ export const SMITES = Object.freeze({
  * dans leur langue : `cos-morsure` → `bite`), ou y donnent une recette complète (même forme que `FEATURES`).
  */
 export const ALIASES = Object.freeze({
-  "radiant-flame": "guiding-bolt",
   "vampiric-bite": "bite",
   "morsure-vampirique": "bite",
-  "sear-undead": "sacred-flame",
+  "turn-undead": "channel-divinity-cleric",
+  "channel-divinity-turn-undead": "channel-divinity-cleric",
+  "hideous-laughter": "tashas-hideous-laughter",
   "raise-dead": "heal"
 });
 

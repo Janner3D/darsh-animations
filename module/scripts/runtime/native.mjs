@@ -17,7 +17,9 @@ const SOCKET = `module.${MODULE_ID}`;
 function draw({ tokens=[], color=0x40a0ff }={}) {
   if ( !canvas?.ready || !canvas.interface ) return 0;
   let drawn = 0;
-  for ( const uuid of tokens ) {
+  if ( !Array.isArray(tokens) ) return 0;
+  for ( const uuid of new Set(tokens) ) {
+    if ( typeof uuid !== "string" || !uuid.startsWith(canvas.scene.uuid + ".Token.") ) continue;
     const token = fromUuidSync(uuid, { strict: false })?.object;
     if ( !token || (token.scene !== canvas.scene) || !token.visible ) continue;
     pulse(token, color);
@@ -28,7 +30,9 @@ function draw({ tokens=[], color=0x40a0ff }={}) {
 
 /** Un anneau qui s'élargit et s'efface, `NATIVE.rings` fois, autour du token. */
 function pulse(token, color) {
+  const ticker = canvas.app.ticker;
   const g = new PIXI.Graphics();
+  g.name = MODULE_ID + ".pulse";
   const { x, y } = token.center;
   g.position.set(x, y);
   canvas.interface.addChild(g);
@@ -37,19 +41,20 @@ function pulse(token, color) {
   const total = NATIVE.duration * NATIVE.rings;
   const tick = () => {
     const elapsed = performance.now() - start;
-    g.clear();
-    if ( (elapsed >= total) || g.destroyed ) {
-      canvas.app.ticker.remove(tick);
+    if ( g.destroyed || !canvas.ready || token.destroyed || !token.visible
+      || (token.scene !== canvas.scene) || (elapsed >= total) ) {
+      ticker.remove(tick);
       if ( !g.destroyed ) g.destroy();
       return;
     }
+    g.clear();
     const t = (elapsed % NATIVE.duration) / NATIVE.duration;   // 0 → 1 dans chaque anneau
     const radius = size * (NATIVE.from + ((NATIVE.to - NATIVE.from) * t));
     const alpha = Math.sin(Math.PI * t);                       // apparaît, puis s'efface
     g.beginFill(color, 0.18 * alpha).drawCircle(0, 0, radius).endFill();
     g.lineStyle(NATIVE.width, color, 0.9 * alpha).drawCircle(0, 0, radius);
   };
-  canvas.app.ticker.add(tick);
+  ticker.add(tick);
 }
 
 /** Chez le MJ actif : dessine chez soi et chez tous les autres clients. Rend le nombre d'anneaux dessinés ici. */

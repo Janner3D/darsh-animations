@@ -1,5 +1,5 @@
 /**
- * The only file that knows DAS · Core (`dnd5e-combat`): its public API, its setting, its hooks and its flags. Every other file
+ * The only file that knows DAS · Core (`dnd5e-combat`): its public API, its hooks and its flags. Every other file
  * asks here (`tests/das-tests.json`, rule `names`, keeps it so). The engine is optional for this module: every read falls back
  * to "no engine" (no targeting, no resolution, no flag), never to an error.
  *
@@ -8,6 +8,19 @@
  */
 
 const ENGINE_ID = "dnd5e-combat";
+
+/** Animations can run alone. An enabled Core must be the Legacy fork and ready before playback. */
+export function legacyWorld(ready=false) {
+  if ( game.system?.id !== "dnd5e" ) return false;
+  try {
+    if ( game.settings.get("dnd5e", "rulesVersion") !== "legacy" ) return false;
+    const core = game.modules.get(ENGINE_ID);
+    if ( !core?.active ) return true;
+    return (core.url === "https://github.com/Janner3D/dnd5e-combat" || !!core.title?.startsWith("DAS Legacy"))
+      && !!core.version && !foundry.utils.isNewerVersion("0.305.0", core.version)
+      && !game.modules.get("midi-qol")?.active && (!ready || core.api?.active === true);
+  } catch { return false; }
+}
 
 /** A resolution of the engine opened, moved or closed (attacks, targeted spells, heals): `(resolution, event)`. */
 export const RESOLUTION_HOOK = "dnd5e-combat.resolution";
@@ -33,7 +46,9 @@ export const MOVES_WILLINGLY_HOOK = "dnd5e-combat.movesWillingly";
  */
 export function engineTargeting() {
   const engine = game.modules.get(ENGINE_ID);
-  return engine?.active ? engine.api?.ui?.targeting?.() : null;
+  if ( !engine?.active || !engine.api?.active ) return null;
+  try { return engine.api.ui?.targeting?.() ?? null; }
+  catch { return null; }
 }
 
 /**
@@ -42,21 +57,20 @@ export function engineTargeting() {
  */
 export function engineResolves() {
   const engine = game.modules.get(ENGINE_ID);
-  if ( !engine?.active ) return false;
-  try { if ( engine.api?.theater?.active?.() ) return false; } catch {}
-  let level = "full";
-  try { level = game.settings.get(ENGINE_ID, "automationLevel"); } catch {}
-  return level !== "essentials";
+  if ( !engine?.active || !engine.api?.active ) return false;
+  try {
+    return !engine.api.theater.active() && engine.api.levelAtLeast("assisted");
+  } catch { return false; }
 }
 
 /** The smite the engine noted on a damage card (`flags.dnd5e-combat.smite`: `{ item, target, name, … }`), or undefined. */
 export function smiteFlag(message) {
-  return message.getFlag?.(ENGINE_ID, "smite");
+  return engineMessageFlags(message).smite;
 }
 
 /** The engine's flags on a chat card (`flags.dnd5e-combat`: riders such as `sneak`), or an empty object. */
 export function engineMessageFlags(message) {
-  return message.flags?.[ENGINE_ID] ?? {};
+  return message?.flags?.[ENGINE_ID] ?? {};
 }
 
 /** Is this active effect a mark the engine placed on a creature hit (`flags.dnd5e-combat.mark`)? */

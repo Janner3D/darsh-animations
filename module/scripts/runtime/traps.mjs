@@ -41,7 +41,7 @@ function areaOf(region) {
 export function playTrap({ actor, activity=null, targets=[], region=null, effectRegion=null }={}) {
   // BLFX > JB2A + PSFX > Token Magic FX > rendu autonome par défaut (fenêtre « Sources d'animation », runtime/sources.mjs) : sans les deux premiers, une lueur rouge et une
   // onde, ou un anneau rouge, sur chaque victime — un piège est toujours une mauvaise nouvelle.
-  if ( activity?.item?.system?.source?.rules === "2024" || actor?.system?.source?.rules === "2024" ) {
+  if ( String(activity?.item?.system?.source?.rules) === "2024" || String(actor?.system?.source?.rules) === "2024" ) {
     return { skipped: "not a legacy trap" };
   }
   targets = [...new Set(targets)];
@@ -55,7 +55,7 @@ export function playTrap({ actor, activity=null, targets=[], region=null, effect
     identifier: activity?.item?.system?.identifier, damageTypes: damageTypes(activity) }, traps, byDamage);
   if ( !parts.length ) return { skipped: "no animation for this trap" };
   const area = areaOf(effectRegion ?? region);
-  const onScene = targets.map(t => t?.object).filter(Boolean);
+  const onScene = targets.filter(t => !t?.hidden).map(t => t?.object).filter(Boolean);
   const sequence = new Sequence({ moduleName: MODULE_ID });
   const played = [];
   for ( const part of parts ) {

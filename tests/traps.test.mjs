@@ -64,6 +64,7 @@ describe("2014 Loot trap activities", () => {
   });
   it("excludes explicitly revised trap activities", async () => {
     const { TRAP_HOOK, playTrap } = await import("../module/scripts/runtime/traps.mjs");
+    expect(playTrap({ actor: { system: { source: { rules: 2024 } } } }).skipped).toBeTruthy();
     expect(TRAP_HOOK).toBe("darsh-loot.trapFired");
     expect(playTrap({ actor: {}, activity: { item: { system: { source: { rules: "2024" } } } } }).skipped).toBeTruthy();
   });

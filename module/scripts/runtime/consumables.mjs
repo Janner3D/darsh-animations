@@ -115,6 +115,7 @@ function playSequencer(plan, library) {
   for ( const part of lib.recipes[plan.kind] ?? [] ) {
     const tint = lib.tint(plan, part);
     for ( const place of placesOf(plan, part.at) ) {
+      if ( place?.document?.hidden ) continue;
       if ( part.throw && known(part.throw) && (place !== plan.user) ) {
         const thrown = sequence.effect().file(part.throw).atLocation(plan.user).stretchTo(place).waitUntilFinished(-300);
         if ( tint ) thrown.tint(tint);
@@ -159,12 +160,18 @@ const SAFETY_MARGIN_MS = 1500;
 export async function placeTokenMagic(tokens, recipe, color, tag, signature=null) {
   const played = [];
   for ( const token of tokens ) {
+    // Token Magic persists filters on the document and syncs them to players.
+    if ( token.document?.hidden ) {
+      if ( playNative([token], color) ) played.push(`ring:local:${token.name}`);
+      continue;
+    }
     const filterId = `${MODULE_ID}.${tag}.${foundry.utils.randomID(8)}`;
     const filters = tokenMagicFilters(recipe, color, filterId, signature);
     if ( !filters.length ) continue;
     await TokenMagic.addFilters(token, filters);
     played.push(...filters.map(f => `${f.filterType}:${token.name}`));
     setTimeout(() => {
+      if ( token.destroyed || token.document?.parent?.tokens?.get(token.id) !== token.document ) return;
       if ( token.document?.getFlag("tokenmagic", "filters")?.some(f => f.tmFilters?.tmFilterId === filterId) ) {
         TokenMagic.deleteFilters(token, filterId).catch(() => {});
       }
@@ -213,7 +220,22 @@ async function onUsage(message) {
   log(`${item.name}: ${result.kind} (${result.color}, ${result.mood}) by ${backend}, ${result.played.length} part(s)`);
 }
 
+// Token Magic 0.8.4 reads the second deleteToken argument as the document.
+// On v14 this leaves autoDestroy retrying writes to a missing token each frame.
+// Retire only our own local animations, without requesting a document update.
+export function retireDeletedFilters(doc) {
+  if ( !doc?.id || doc.parent !== canvas.scene ) return;
+  const animations = globalThis.TokenMagic?._getAnimeMap?.();
+  if ( !(animations instanceof Map) ) return;
+  for ( const animation of animations.values() ) {
+    const filter = animation?.puppet;
+    if ( filter?.placeableId !== doc.id || !filter.filterId?.startsWith?.(MODULE_ID + ".") ) continue;
+    animation.constructor?.removeAnimationByFilterId?.(doc.id, filter.filterId);
+  }
+}
+
 export function registerConsumables() {
+  Hooks.on("deleteToken", retireDeletedFilters);
   Hooks.on("createChatMessage", message => {
     onUsage(message).catch(err => console.error(`${MODULE_ID} | consumable effect`, err));
   });

@@ -60,7 +60,9 @@ function pulse(token, color) {
 /** Chez le MJ actif : dessine chez soi et chez tous les autres clients. Rend le nombre d'anneaux dessinés ici. */
 export function playNative(tokens, color) {
   const payload = { action: "pulse", tokens: tokens.map(t => t.document?.uuid ?? t.uuid).filter(Boolean), color };
-  game.socket.emit(SOCKET, payload);
+  // A hidden target is local to the GM. Do not even send its UUID.
+  const visible = tokens.filter(t => !(t.document ?? t).hidden).map(t => t.document?.uuid ?? t.uuid).filter(Boolean);
+  if ( visible.length ) game.socket.emit(SOCKET, { ...payload, tokens: [...new Set(visible)] });
   return draw(payload);
 }
 
